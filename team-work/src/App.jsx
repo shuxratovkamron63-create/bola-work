@@ -1,9 +1,480 @@
-import React from 'react'
+import React, { useState } from 'react';
+import { Menu, Heart, ShoppingBag, ShieldCheck, Search } from 'lucide-react';
+import { StoreProvider, useStore } from './context/StoreContext.jsx';
+import { SearchBar } from './components/SearchBar/SearchBar.jsx';
+import { CatalogPage } from './components/Catalog/CatalogPage.jsx';
+import { MobileCatalogMenu } from './components/Catalog/MobileCatalogMenu.jsx';
+import { SearchResultsPage } from './components/SearchResults/SearchResultsPage.jsx';
+import { FavoritesPage } from './components/Favorites/FavoritesPage.jsx';
+import { AdminCategoriesPage } from './components/Admin/AdminCategoriesPage.jsx';
 
-const App = () => {
-  return (
-    <div>App</div>
-  )
+const APP_CSS = `
+.lala-app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.lala-header {
+  border-bottom: 1px solid #eceef3;
+  background: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 80;
+}
+.lala-header__top {
+  background: #f7f8fa;
+  border-bottom: 1px solid #eceef3;
+  font-size: 12px;
+  color: #6b7182;
+}
+.lala-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.lala-header__top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+}
+.lala-header__top-left,
+.lala-header__top-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.lala-header__top-nav button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  color: #5b6070;
+  cursor: pointer;
+}
+.lala-header__top-nav button:hover,
+.lala-header__top-nav button.is-active {
+  color: #222533;
+  font-weight: 600;
+}
+.lala-header__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 0;
+}
+.lala-header__left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lala-header__burger {
+  display: none;
+  border: none;
+  background: transparent;
+  color: #222533;
+  padding: 4px;
+  cursor: pointer;
+}
+.lala-logo {
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lala-logo__mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #282c3e;
+  color: #ffd24d;
+  font-size: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lala-logo__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  text-align: left;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #222533;
+}
+.lala-header__cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  background: #ffd24d;
+  color: #222533;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lala-header__cat-btn:hover {
+  background: #f5c332;
+}
+.lala-header__search {
+  flex: 1;
+  max-width: 540px;
+}
+.lala-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lala-header__action {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: #2c3040;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+.lala-header__action:hover,
+.lala-header__action.is-active {
+  background: #fff8df;
+  color: #1f222e;
+}
+.lala-header__badge {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  background: #ffd24d;
+  color: #222533;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+.lala-header__mob-search-toggle {
+  display: none;
+  border: none;
+  background: transparent;
+  color: #222533;
+  padding: 6px;
+  cursor: pointer;
+}
+.lala-header__mob-search-bar {
+  display: none;
+  padding: 0 0 12px;
+}
+.lala-main {
+  flex: 1;
+  padding: 24px 0 48px;
+}
+.lala-footer {
+  border-top: 1px solid #eceef3;
+  background: #f8f9fb;
+  padding: 24px 0;
+  font-size: 12.5px;
+  color: #777d8f;
+}
+.lala-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 960px) {
+  .lala-header__top {
+    display: none;
+  }
+  .lala-header__cat-btn {
+    display: none;
+  }
+  .lala-header__burger {
+    display: inline-flex;
+  }
+}
+@media (max-width: 720px) {
+  .lala-container {
+    padding: 0 14px;
+  }
+  .lala-header__search {
+    display: none;
+  }
+  .lala-header__mob-search-toggle {
+    display: inline-flex;
+  }
+  .lala-header__mob-search-bar {
+    display: block;
+  }
+  .lala-header__action span:not(.lala-header__badge) {
+    display: none;
+  }
+  .lala-main {
+    padding: 16px 0 36px;
+  }
+}
+`;
+
+if (typeof document !== 'undefined' && !document.getElementById('lala-app-style')) {
+  const style = document.createElement('style');
+  style.id = 'lala-app-style';
+  style.textContent = APP_CSS;
+  document.head.appendChild(style);
 }
 
-export default App
+function AppShell() {
+  const { categories, favorites, cartCount } = useStore();
+
+  // activePage: 'catalog' | 'search' | 'favorites' | 'admin'
+  const [activePage, setActivePage] = useState('catalog');
+  const [searchInput, setSearchInput] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState('cat-clothes');
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState('sub-body');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchVisible, setMobileSearchVisible] = useState(false);
+
+  const handleSearch = (query) => {
+    setSubmittedQuery(query);
+    setActivePage('search');
+    setMobileSearchVisible(false);
+  };
+
+  const handleSelectCategory = (catId, subId = null) => {
+    setSelectedCategoryId(catId);
+    setSelectedSubcategoryId(subId);
+    setActivePage('catalog');
+  };
+
+  return (
+    <div className="lala-app">
+      <header className="lala-header">
+        <div className="lala-header__top">
+          <div className="lala-container lala-header__top-inner">
+            <div className="lala-header__top-left">
+              <span>Москва, Электролитный проезд 3Б стр 6</span>
+              <span>+7 916 361 30 00</span>
+            </div>
+            <nav className="lala-header__top-nav" aria-label="Навигация">
+              <button
+                type="button"
+                className={activePage === 'catalog' ? 'is-active' : ''}
+                onClick={() => setActivePage('catalog')}
+              >
+                Каталог
+              </button>
+              <button
+                type="button"
+                className={activePage === 'favorites' ? 'is-active' : ''}
+                onClick={() => setActivePage('favorites')}
+              >
+                Избранное ({favorites.length})
+              </button>
+              <button
+                type="button"
+                className={activePage === 'admin' ? 'is-active' : ''}
+                onClick={() => setActivePage('admin')}
+              >
+                Админ: Категории
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        <div className="lala-container">
+          <div className="lala-header__main">
+            <div className="lala-header__left">
+              <button
+                type="button"
+                className="lala-header__burger"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Открыть меню каталога"
+              >
+                <Menu size={22} />
+              </button>
+
+              <button
+                type="button"
+                className="lala-logo"
+                onClick={() => {
+                  setSelectedCategoryId(null);
+                  setSelectedSubcategoryId(null);
+                  setActivePage('catalog');
+                }}
+              >
+                <span className="lala-logo__mark">L</span>
+                <span className="lala-logo__text">
+                  <span>LALA</span>
+                  <span>STORE</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="lala-header__cat-btn"
+                onClick={() => setMobileMenuOpen(true)}
+              >
+                <Menu size={16} />
+                <span>Каталог</span>
+              </button>
+            </div>
+
+            <div className="lala-header__search">
+              <SearchBar
+                value={searchInput}
+                onChange={setSearchInput}
+                onSearch={handleSearch}
+                onSelectCategory={handleSelectCategory}
+                onSelectProduct={(prod) => handleSearch(prod.name)}
+              />
+            </div>
+
+            <div className="lala-header__actions">
+              <button
+                type="button"
+                className="lala-header__mob-search-toggle"
+                onClick={() => setMobileSearchVisible((v) => !v)}
+                aria-label="Поиск"
+              >
+                <Search size={20} />
+              </button>
+
+              <button
+                type="button"
+                className={`lala-header__action ${
+                  activePage === 'favorites' ? 'is-active' : ''
+                }`}
+                onClick={() => setActivePage('favorites')}
+                aria-label="Избранное"
+              >
+                <Heart size={20} />
+                {favorites.length > 0 && (
+                  <span className="lala-header__badge">{favorites.length}</span>
+                )}
+                <span>Избранное</span>
+              </button>
+
+              <button
+                type="button"
+                className="lala-header__action"
+                onClick={() => setActivePage('catalog')}
+                aria-label="Корзина"
+              >
+                <ShoppingBag size={20} />
+                {cartCount > 0 && (
+                  <span className="lala-header__badge">{cartCount}</span>
+                )}
+                <span>Корзина</span>
+              </button>
+
+              <button
+                type="button"
+                className={`lala-header__action ${
+                  activePage === 'admin' ? 'is-active' : ''
+                }`}
+                onClick={() => setActivePage('admin')}
+                aria-label="Админ панель"
+              >
+                <ShieldCheck size={20} />
+                <span>Админ</span>
+              </button>
+            </div>
+          </div>
+
+          {mobileSearchVisible && (
+            <div className="lala-header__mob-search-bar">
+              <SearchBar
+                value={searchInput}
+                onChange={setSearchInput}
+                onSearch={handleSearch}
+                onSelectCategory={handleSelectCategory}
+                onSelectProduct={(prod) => handleSearch(prod.name)}
+              />
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="lala-main">
+        <div className="lala-container">
+          {activePage === 'catalog' && (
+            <CatalogPage
+              selectedCategoryId={selectedCategoryId}
+              selectedSubcategoryId={selectedSubcategoryId}
+              onCategoryChange={(catId, subId) => {
+                setSelectedCategoryId(catId);
+                setSelectedSubcategoryId(subId);
+              }}
+            />
+          )}
+
+          {activePage === 'search' && (
+            <SearchResultsPage
+              searchQuery={submittedQuery}
+              onClearSearch={() => {
+                setSearchInput('');
+                setSubmittedQuery('');
+                setActivePage('catalog');
+              }}
+              onGoToCatalog={() => setActivePage('catalog')}
+            />
+          )}
+
+          {activePage === 'favorites' && (
+            <FavoritesPage onGoToCatalog={() => setActivePage('catalog')} />
+          )}
+
+          {activePage === 'admin' && <AdminCategoriesPage showSidebar={true} />}
+        </div>
+      </main>
+
+      <footer className="lala-footer">
+        <div className="lala-container lala-footer__inner">
+          <span>LALA STORE — Магазин детской одежды</span>
+          <span>Модули: ProductCard • Каталог • Поиск • Избранное • Категории</span>
+        </div>
+      </footer>
+
+      <MobileCatalogMenu
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        categories={categories}
+        selectedCategoryId={selectedCategoryId}
+        selectedSubcategoryId={selectedSubcategoryId}
+        onSelectCategory={handleSelectCategory}
+        onOpenSearch={() => setMobileSearchVisible(true)}
+        onNavigate={(page) => setActivePage(page)}
+        favoritesCount={favorites.length}
+        cartCount={cartCount}
+      />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <AppShell />
+    </StoreProvider>
+  );
+}
