@@ -303,7 +303,10 @@ export function MobileCatalogMenu({
         <button
           type="button"
           className="lala-mob-cat__tab"
-          onClick={onClose}
+          onClick={() => {
+            onClose();
+            if (onNavigate) onNavigate('cart');
+          }}
         >
           <span className="lala-mob-cat__tab-icon">
             <ShoppingBag size={18} />

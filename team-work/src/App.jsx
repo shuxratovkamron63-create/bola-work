@@ -7,6 +7,8 @@ import { MobileCatalogMenu } from './components/Catalog/MobileCatalogMenu.jsx';
 import { SearchResultsPage } from './components/SearchResults/SearchResultsPage.jsx';
 import { FavoritesPage } from './components/Favorites/FavoritesPage.jsx';
 import { AdminCategoriesPage } from './components/Admin/AdminCategoriesPage.jsx';
+import { AdminOrdersPage } from './components/Admin/AdminOrdersPage.jsx';
+import { CartPage } from './components/Cart/CartPage.jsx';
 
 const APP_CSS = `
 .lala-app {
@@ -245,7 +247,7 @@ if (typeof document !== 'undefined' && !document.getElementById('lala-app-style'
 function AppShell() {
   const { categories, favorites, cartCount } = useStore();
 
-  // activePage: 'catalog' | 'search' | 'favorites' | 'admin'
+  // activePage: 'catalog' | 'search' | 'favorites' | 'cart' | 'admin' | 'admin-orders'
   const [activePage, setActivePage] = useState('catalog');
   const [searchInput, setSearchInput] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
@@ -292,10 +294,24 @@ function AppShell() {
               </button>
               <button
                 type="button"
+                className={activePage === 'cart' ? 'is-active' : ''}
+                onClick={() => setActivePage('cart')}
+              >
+                Корзина ({cartCount})
+              </button>
+              <button
+                type="button"
                 className={activePage === 'admin' ? 'is-active' : ''}
                 onClick={() => setActivePage('admin')}
               >
                 Админ: Категории
+              </button>
+              <button
+                type="button"
+                className={activePage === 'admin-orders' ? 'is-active' : ''}
+                onClick={() => setActivePage('admin-orders')}
+              >
+                Админ: Заказы
               </button>
             </nav>
           </div>
@@ -376,8 +392,10 @@ function AppShell() {
 
               <button
                 type="button"
-                className="lala-header__action"
-                onClick={() => setActivePage('catalog')}
+                className={`lala-header__action ${
+                  activePage === 'cart' ? 'is-active' : ''
+                }`}
+                onClick={() => setActivePage('cart')}
                 aria-label="Корзина"
               >
                 <ShoppingBag size={20} />
@@ -444,14 +462,20 @@ function AppShell() {
             <FavoritesPage onGoToCatalog={() => setActivePage('catalog')} />
           )}
 
+          {activePage === 'cart' && (
+            <CartPage onGoToCatalog={() => setActivePage('catalog')} />
+          )}
+
           {activePage === 'admin' && <AdminCategoriesPage showSidebar={true} />}
+
+          {activePage === 'admin-orders' && <AdminOrdersPage showSidebar={true} />}
         </div>
       </main>
 
       <footer className="lala-footer">
         <div className="lala-container lala-footer__inner">
           <span>LALA STORE — Магазин детской одежды</span>
-          <span>Модули: ProductCard • Каталог • Поиск • Избранное • Категории</span>
+          <span>Модули: ProductCard • Каталог • Поиск • Избранное • Корзина • Заказы • Категории</span>
         </div>
       </footer>
 

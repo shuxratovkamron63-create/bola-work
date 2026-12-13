@@ -296,6 +296,9 @@ export function ProductCard({
   };
 
   const handleCardClick = () => {
+    if (store?.recordView) {
+      store.recordView(product.id);
+    }
     if (onSelect) {
       onSelect(product);
     }
