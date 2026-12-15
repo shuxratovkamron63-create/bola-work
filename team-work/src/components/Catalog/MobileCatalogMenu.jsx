@@ -273,6 +273,29 @@ export function MobileCatalogMenu({
             </div>
           );
         })}
+
+        <div className="lala-mob-cat__group" style={{ marginTop: '12px' }}>
+          {[
+            { key: 'about', label: 'О компании' },
+            { key: 'news', label: 'Новости' },
+            { key: 'reviews', label: 'Отзывы' },
+            { key: 'contacts', label: 'Контакты' },
+            { key: 'licenses', label: 'Лицензия' },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className="lala-mob-cat__sub-btn"
+              style={{ color: '#e9ecf4', fontSize: '14px', padding: '9px 4px' }}
+              onClick={() => {
+                onClose();
+                if (onNavigate) onNavigate(item.key);
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <nav className="lala-mob-cat__bottom">

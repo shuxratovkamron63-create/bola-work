@@ -11,6 +11,18 @@ import { MobileCatalogMenu } from './components/Catalog/MobileCatalogMenu.jsx';
 import { SearchResultsPage } from './components/SearchResults/SearchResultsPage.jsx';
 import { FavoritesPage } from './components/Favorites/FavoritesPage.jsx';
 import { AdminCategoriesPage } from './components/Admin/AdminCategoriesPage.jsx';
+import { AskQuestionProvider } from './context/AskQuestionContext.jsx';
+import LalaLogo from './components/Company/LalaLogo.jsx';
+import AskQuestionModal from './components/Company/AskQuestionModal.jsx';
+import ShowroomAddressBlock from './components/Company/ShowroomAddressBlock.jsx';
+import AboutCompanyPage from './components/Company/AboutCompanyPage.jsx';
+import NewsPage from './components/Company/NewsPage.jsx';
+import NewsDetailPage from './components/Company/NewsDetailPage.jsx';
+import ReviewsPage from './components/Company/ReviewsPage.jsx';
+import ContactsPage from './components/Company/ContactsPage.jsx';
+import LicensesPage from './components/Company/LicensesPage.jsx';
+import AdminContentPage from './components/Admin/AdminContentPage.jsx';
+import './styles/company.css';
 
 const APP_CSS = `
 .lala-app {
@@ -268,8 +280,9 @@ function AppShell() {
   const { categories, favorites, cartCount } = useStore();
   const { isLoggedIn, isAdmin } = useAuth();
 
-  // activePage: 'catalog' | 'search' | 'favorites' | 'admin' | 'cabinet' | 'admin-users'
+  // activePage: 'catalog' | 'search' | 'favorites' | 'admin' | 'cabinet' | 'admin-users' | 'about' | 'news' | 'news-detail' | 'reviews' | 'contacts' | 'licenses' | 'admin-content'
   const [activePage, setActivePage] = useState('catalog');
+  const [selectedNewsId, setSelectedNewsId] = useState(null);
   // Kirish/ro'yxatdan o'tish oynasi: null (yopiq) | 'login' | 'register'
   const [authMode, setAuthMode] = useState(null);
   const [searchInput, setSearchInput] = useState('');
@@ -310,6 +323,34 @@ function AppShell() {
               </button>
               <button
                 type="button"
+                className={activePage === 'news' || activePage === 'news-detail' ? 'is-active' : ''}
+                onClick={() => setActivePage('news')}
+              >
+                Новости
+              </button>
+              <button
+                type="button"
+                className={activePage === 'reviews' ? 'is-active' : ''}
+                onClick={() => setActivePage('reviews')}
+              >
+                Отзывы
+              </button>
+              <button
+                type="button"
+                className={activePage === 'contacts' ? 'is-active' : ''}
+                onClick={() => setActivePage('contacts')}
+              >
+                Контакты
+              </button>
+              <button
+                type="button"
+                className={activePage === 'licenses' ? 'is-active' : ''}
+                onClick={() => setActivePage('licenses')}
+              >
+                Лицензия
+              </button>
+              <button
+                type="button"
                 className={activePage === 'favorites' ? 'is-active' : ''}
                 onClick={() => setActivePage('favorites')}
               >
@@ -321,6 +362,13 @@ function AppShell() {
                 onClick={() => setActivePage('admin')}
               >
                 Админ: Категории
+              </button>
+              <button
+                type="button"
+                className={activePage === 'admin-content' ? 'is-active' : ''}
+                onClick={() => setActivePage('admin-content')}
+              >
+                Админ: Новости и Отзывы
               </button>
               {isAdmin && (
                 <button
@@ -356,11 +404,7 @@ function AppShell() {
                   setActivePage('catalog');
                 }}
               >
-                <span className="lala-logo__mark">L</span>
-                <span className="lala-logo__text">
-                  <span>LALA</span>
-                  <span>STORE</span>
-                </span>
+                <LalaLogo size="sm" />
               </button>
 
               <button
@@ -464,12 +508,60 @@ function AppShell() {
       <main className="lala-main">
         <div className="lala-container">
           {activePage === 'catalog' && (
-            <CatalogPage
-              selectedCategoryId={selectedCategoryId}
-              selectedSubcategoryId={selectedSubcategoryId}
-              onCategoryChange={(catId, subId) => {
-                setSelectedCategoryId(catId);
-                setSelectedSubcategoryId(subId);
+            <>
+              <CatalogPage
+                selectedCategoryId={selectedCategoryId}
+                selectedSubcategoryId={selectedSubcategoryId}
+                onCategoryChange={(catId, subId) => {
+                  setSelectedCategoryId(catId);
+                  setSelectedSubcategoryId(subId);
+                }}
+              />
+              <div style={{ marginTop: '48px' }}>
+                <h2 className="lala-company-title">Адрес шоурума</h2>
+                <ShowroomAddressBlock />
+              </div>
+            </>
+          )}
+
+          {activePage === 'about' && (
+            <AboutCompanyPage onNavigate={(page) => setActivePage(page)} />
+          )}
+
+          {activePage === 'news' && (
+            <NewsPage
+              onNavigate={(page) => setActivePage(page)}
+              onOpenNews={(id) => {
+                setSelectedNewsId(id);
+                setActivePage('news-detail');
+              }}
+            />
+          )}
+
+          {activePage === 'news-detail' && (
+            <NewsDetailPage
+              newsId={selectedNewsId}
+              onNavigate={(page) => setActivePage(page)}
+            />
+          )}
+
+          {activePage === 'reviews' && (
+            <ReviewsPage onNavigate={(page) => setActivePage(page)} />
+          )}
+
+          {activePage === 'contacts' && (
+            <ContactsPage onNavigate={(page) => setActivePage(page)} />
+          )}
+
+          {activePage === 'licenses' && (
+            <LicensesPage onNavigate={(page) => setActivePage(page)} />
+          )}
+
+          {activePage === 'admin-content' && (
+            <AdminContentPage
+              onOpenNews={(id) => {
+                setSelectedNewsId(id);
+                setActivePage('news-detail');
               }}
             />
           )}
@@ -513,10 +605,24 @@ function AppShell() {
 
       <footer className="lala-footer">
         <div className="lala-container lala-footer__inner">
-          <span>LALA STORE — Магазин детской одежды</span>
-          <span>Модули: ProductCard • Каталог • Поиск • Избранное • Категории</span>
+          <button
+            type="button"
+            style={{ border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}
+            onClick={() => setActivePage('catalog')}
+          >
+            <LalaLogo size="sm" />
+          </button>
+          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => setActivePage('news')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#5b6070' }}>Новости</button>
+            <button type="button" onClick={() => setActivePage('reviews')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#5b6070' }}>Отзывы</button>
+            <button type="button" onClick={() => setActivePage('contacts')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#5b6070' }}>Контакты</button>
+            <button type="button" onClick={() => setActivePage('licenses')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#5b6070' }}>Лицензия</button>
+          </div>
+          <span>2022 © «LalaSTORE»</span>
         </div>
       </footer>
+
+      <AskQuestionModal />
 
       <MobileCatalogMenu
         isOpen={mobileMenuOpen}
@@ -538,7 +644,9 @@ export default function App() {
   return (
     <StoreProvider>
       <AuthProvider>
-        <AppShell />
+        <AskQuestionProvider>
+          <AppShell />
+        </AskQuestionProvider>
       </AuthProvider>
     </StoreProvider>
   );
