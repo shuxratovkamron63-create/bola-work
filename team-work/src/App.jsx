@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
-import { Menu, Heart, ShoppingBag, ShieldCheck, Search } from 'lucide-react';
+import { Menu, Heart, ShoppingBag, ShieldCheck, Search, User } from 'lucide-react';
 import { StoreProvider, useStore } from './context/StoreContext.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import AuthModal from './pages/auth/AuthModal.jsx';
+import CabinetPage from './pages/cabinet/CabinetPage.jsx';
+import AdminUsersPage from './components/Admin/AdminUsersPage.jsx';
 import { SearchBar } from './components/SearchBar/SearchBar.jsx';
 import { CatalogPage } from './components/Catalog/CatalogPage.jsx';
 import { MobileCatalogMenu } from './components/Catalog/MobileCatalogMenu.jsx';
@@ -233,6 +237,24 @@ const APP_CSS = `
     padding: 16px 0 36px;
   }
 }
+@media (max-width: 420px) {
+  /* Sarlavhada tugmalar 5 ta (Kabinet qo'shildi): sig'ishi uchun oraliq qisqartirildi */
+  .lala-header__actions {
+    gap: 2px;
+  }
+  .lala-header__main {
+    gap: 8px;
+  }
+}
+@media (max-width: 340px) {
+  .lala-header__action,
+  .lala-header__mob-search-toggle {
+    padding: 4px;
+  }
+  .lala-header__left {
+    gap: 6px;
+  }
+}
 `;
 
 if (typeof document !== 'undefined' && !document.getElementById('lala-app-style')) {
@@ -244,9 +266,12 @@ if (typeof document !== 'undefined' && !document.getElementById('lala-app-style'
 
 function AppShell() {
   const { categories, favorites, cartCount } = useStore();
+  const { isLoggedIn, isAdmin } = useAuth();
 
-  // activePage: 'catalog' | 'search' | 'favorites' | 'admin'
+  // activePage: 'catalog' | 'search' | 'favorites' | 'admin' | 'cabinet' | 'admin-users'
   const [activePage, setActivePage] = useState('catalog');
+  // Kirish/ro'yxatdan o'tish oynasi: null (yopiq) | 'login' | 'register'
+  const [authMode, setAuthMode] = useState(null);
   const [searchInput, setSearchInput] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('cat-clothes');
@@ -297,6 +322,15 @@ function AppShell() {
               >
                 Админ: Категории
               </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  className={activePage === 'admin-users' ? 'is-active' : ''}
+                  onClick={() => setActivePage('admin-users')}
+                >
+                  Админ: Пользователи
+                </button>
+              )}
             </nav>
           </div>
         </div>
@@ -398,6 +432,18 @@ function AppShell() {
                 <ShieldCheck size={20} />
                 <span>Админ</span>
               </button>
+
+              <button
+                type="button"
+                className={`lala-header__action ${
+                  activePage === 'cabinet' ? 'is-active' : ''
+                }`}
+                onClick={() => (isLoggedIn ? setActivePage('cabinet') : setAuthMode('login'))}
+                aria-label={isLoggedIn ? 'Личный кабинет' : 'Войти'}
+              >
+                <User size={20} />
+                <span>{isLoggedIn ? 'Кабинет' : 'Войти'}</span>
+              </button>
             </div>
           </div>
 
@@ -445,8 +491,25 @@ function AppShell() {
           )}
 
           {activePage === 'admin' && <AdminCategoriesPage showSidebar={true} />}
+
+          {activePage === 'admin-users' && <AdminUsersPage />}
+
+          {activePage === 'cabinet' && (
+            <CabinetPage
+              onRequestLogin={() => setAuthMode('login')}
+              onChangeUser={() => setAuthMode('login')}
+            />
+          )}
         </div>
       </main>
+
+      {authMode && (
+        <AuthModal
+          mode={authMode}
+          onModeChange={setAuthMode}
+          onClose={() => setAuthMode(null)}
+        />
+      )}
 
       <footer className="lala-footer">
         <div className="lala-container lala-footer__inner">
@@ -474,7 +537,9 @@ function AppShell() {
 export default function App() {
   return (
     <StoreProvider>
-      <AppShell />
+      <AuthProvider>
+        <AppShell />
+      </AuthProvider>
     </StoreProvider>
   );
 }
