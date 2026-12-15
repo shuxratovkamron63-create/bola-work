@@ -1,11 +1,112 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff"><title>LALA STORE — Боди</title><link rel="stylesheet" href="/styles.css"></head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff">
+  <title>LALA STORE — Боди</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
 <body>
-<div class="topline"><div class="wrap topmeta"><span>⌖ &nbsp; г. Москва, Электролитный проезд 3Б стр 6</span><span>☎ &nbsp; +7 916 361-30-00</span><nav><a href="#">Каталог⌄</a><a class="on" href="#">Главная</a><a href="#">Как купить</a><a href="#">Доставка</a><a href="#">О компании</a><a href="#">Мы в instagram</a><a href="#">Акции</a><a href="/admin.html">Админ</a></nav></div></div>
-<header class="site-header"><div class="wrap header-row"><button class="icon-btn mobile-only" id="menuBtn" aria-label="Меню">☰</button><a class="logo" href="/"><span class="logo-moon">☾</span><span>LALA<br>STORE</span></a><div class="search"><span>⌕</span><input id="searchInput" placeholder="Начните писать"><button id="searchBtn">НАЙТИ</button></div><div class="header-actions"><button class="header-action" id="favoriteBtn"><span>♡</span><small>Избранное</small></button><button class="header-action" id="cartBtn"><span class="cart-icon">▱<i id="cartCount">0</i></span><small>Корзина</small></button><button class="header-action" id="accountBtn"><span>◎</span><small>Войти</small></button></div><button class="icon-btn mobile-only search-mobile" id="searchToggle" aria-label="Поиск">⌕</button></div></header>
-<main id="app" class="wrap"></main>
-<footer class="footer"><div class="wrap footer-grid"><div class="footer-links"><a>Главная</a><a>Как купить</a><a>Доставка</a><a>О компании</a><a>Мы в instagram</a><a>Акции</a></div><div class="footer-links"><a>Новости</a><a>Отзывы</a><a>Контакты</a><a>Лицензии</a><a>Оплата и возврат</a><a>Условия доставки</a></div><div class="footer-brand"><a class="logo" href="/"><span class="logo-moon">☾</span><span>LALA<br>STORE</span></a><p>2022 © «LalaSTORE»</p><div class="payments"><b>МИР</b><b>»PayKeeper</b><b>●●</b><b>VISA</b></div><a class="privacy">Политика конфиденциальности</a></div><div class="footer-contact">⌖ &nbsp; Адрес шоурума: г. Москва,<br> Электролитный проезд 3Б стр 6<br><br>✉ &nbsp; info@lalastore.ru<br><br>☎ &nbsp; +7 916 361-30-00</div></div></footer>
-<nav class="mobile-bottom"><a href="#"><span>☰</span>Каталог</a><a href="#"><span>♡</span>Избранное</a><a href="#" id="bottomCart"><span>▱</span>Корзина</a><a href="#"><span>◎</span>Профиль</a></nav>
-<div id="modalRoot"></div><div id="toast" class="toast"></div><script src="/app.js"></script>
-</body></html>
+  <div class="topline">
+    <div class="wrap topmeta">
+      <span>⌖ &nbsp; г. Москва, Электролитный проезд 3Б стр 6</span>
+      <span>☎ &nbsp; +7 916 361-30-00</span>
+      <nav>
+        <a href="/?catalog=1">Каталог⌄</a>
+        <a class="on" href="/">Главная</a>
+        <a href="#">Как купить</a>
+        <a href="#">Доставка</a>
+        <a href="#">О компании</a>
+        <a href="#">Мы в instagram</a>
+        <a href="/?look=summer-baby">Акции</a>
+        <a href="/admin.html">Админ</a>
+      </nav>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <button class="icon-btn mobile-only" id="menuBtn" aria-label="Меню">☰</button>
+      <a class="logo" href="/">
+        <span class="logo-moon">☾</span>
+        <span>LALA<br>STORE</span>
+      </a>
+      <div class="search">
+        <span>⌕</span>
+        <input id="searchInput" placeholder="Начните писать">
+        <button id="searchBtn" type="button">НАЙТИ</button>
+      </div>
+      <div class="header-actions">
+        <button class="header-action" id="favoriteBtn" type="button">
+          <span>♡</span>
+          <small>Избранное</small>
+        </button>
+        <button class="header-action" id="cartBtn" type="button">
+          <span class="cart-icon">▱<i id="cartCount">0</i></span>
+          <small>Корзина</small>
+        </button>
+        <button class="header-action" id="accountBtn" type="button">
+          <span>◎</span>
+          <small>Войти</small>
+        </button>
+      </div>
+      <button class="icon-btn mobile-only search-mobile" id="searchToggle" aria-label="Поиск">⌕</button>
+    </div>
+  </header>
+
+  <main id="app" class="wrap"></main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-links">
+        <a href="/">Главная</a>
+        <a href="#">Как купить</a>
+        <a href="#">Доставка</a>
+        <a href="#">О компании</a>
+        <a href="#">Мы в instagram</a>
+        <a href="/?look=summer-baby">Акции</a>
+      </div>
+      <div class="footer-links">
+        <a href="#">Новости</a>
+        <a href="#">Отзывы</a>
+        <a href="#">Контакты</a>
+        <a href="#">Лицензии</a>
+        <a href="#">Оплата и возврат</a>
+        <a href="#">Условия доставки</a>
+      </div>
+      <div class="footer-brand">
+        <a class="logo" href="/">
+          <span class="logo-moon">☾</span>
+          <span>LALA<br>STORE</span>
+        </a>
+        <p>2022 © «LalaSTORE»</p>
+        <div class="payments">
+          <b>МИР</b>
+          <b>»PayKeeper</b>
+          <b>●●</b>
+          <b>VISA</b>
+        </div>
+        <a class="privacy">Политика конфиденциальности</a>
+      </div>
+      <div class="footer-contact">
+        ⌖ &nbsp; Адрес шоурума: г. Москва,<br>
+        Электролитный проезд 3Б стр 6<br><br>
+        ✉ &nbsp; info@lalastore.ru<br><br>
+        ☎ &nbsp; +7 916 361-30-00
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-bottom">
+    <a href="/?catalog=1"><span>☰</span>Каталог</a>
+    <a href="#"><span>♡</span>Избранное</a>
+    <a href="#" id="bottomCart"><span>▱</span>Корзина</a>
+    <a href="/admin.html"><span>◎</span>Админ</a>
+  </nav>
+
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
