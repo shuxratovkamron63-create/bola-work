@@ -1,7 +1,9 @@
-node_modules/
+node_modules
+dist
+.vite
+server/*.db
 data/
 public/uploads/
 .env
-.env.*
-*.log
+.env.local
 .DS_Store
